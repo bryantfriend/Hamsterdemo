@@ -1,0 +1,816 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kyrgyz Organics Lucky Hamster</title>
+    <style>
+        :root {
+            --color-green: #2d5a27;
+            --color-cream: #fdf5e6;
+            --color-gold: #d4af37;
+            --color-brown: #5d4037;
+            --color-wood-light: #8d6e63;
+            --color-wood-dark: #4e342e;
+            --shadow: 0 4px 12px rgba(0,0,0,0.15);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f0ebe3;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: var(--color-brown);
+            overflow-x: hidden;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            background: var(--color-cream);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        /* --- UI COMPONENTS --- */
+
+        header {
+            background: linear-gradient(135deg, var(--color-green), #1e3d1a);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--color-gold);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 0.7rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .seed-summary {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            margin-top: 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 100px;
+            background: radial-gradient(circle at center, #fff9f0 0%, #f0ebe3 100%);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- SLOT MACHINE STYLES --- */
+
+        .machine-container {
+            background: linear-gradient(var(--color-wood-light), var(--color-wood-dark));
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 6px solid var(--color-brown);
+            box-shadow: var(--shadow);
+            position: relative;
+            margin-top: 40px;
+        }
+
+        .hamster-area {
+            position: absolute;
+            top: -65px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            z-index: 5;
+        }
+
+        .hamster-svg {
+            width: 80px;
+            height: 80px;
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            transition: transform 0.2s;
+        }
+
+        .hamster-bounce {
+            animation: bounce 0.4s infinite alternate ease-in-out;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+
+        .wheel-svg {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0.6;
+        }
+
+        .wheel-spin {
+            animation: spinWheel 0.8s linear infinite;
+        }
+
+        @keyframes spinWheel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        .reels {
+            display: flex;
+            gap: 10px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            height: 120px;
+            overflow: hidden;
+            border: 3px solid var(--color-gold);
+        }
+
+        .reel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            transition: transform 0.1s;
+        }
+
+        .reel-blur {
+            filter: blur(4px);
+            animation: reelMotion 0.1s infinite linear;
+        }
+
+        @keyframes reelMotion {
+            0% { transform: translateY(-20px); }
+            100% { transform: translateY(20px); }
+        }
+
+        .spin-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(to bottom, #4caf50, #2d5a27);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 6px 0 #1b3517, 0 10px 20px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.1s;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .spin-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1b3517, 0 5px 10px rgba(0,0,0,0.3);
+        }
+
+        .spin-btn:disabled {
+            background: #ccc;
+            box-shadow: 0 4px 0 #999;
+            cursor: not-allowed;
+            transform: translateY(2px);
+        }
+
+        /* --- CARDS & UI ELEMENTS --- */
+
+        .seed-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--color-green);
+        }
+
+        .seed-card .icon {
+            font-size: 2.5rem;
+            background: var(--color-cream);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .seed-details { flex: 1; }
+        .seed-name { font-weight: bold; font-size: 1.1rem; }
+        .seed-value { font-size: 0.8rem; color: #666; }
+        .seed-amount { font-size: 1.2rem; font-weight: bold; color: var(--color-green); }
+
+        .store-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .store-item {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .store-item button {
+            background: var(--color-brown);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        /* --- FOOTER NAV --- */
+
+        nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #ddd;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            color: #888;
+            cursor: pointer;
+            width: 25%;
+        }
+
+        .nav-item.active {
+            color: var(--color-green);
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+        }
+
+        /* --- UTILS --- */
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            z-index: 1000;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .recent-wins {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.5);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .win-row {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .qr-card {
+            background: linear-gradient(135deg, #eee, #ddd);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            border: 2px dashed #999;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            .reel-blur, .wheel-spin, .hamster-bounce {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Kyrgyz Organics</h1>
+            <p>Pure. Local. Organic.</p>
+            <div class="seed-summary">
+                <div class="summary-item">🌑 <span id="sum-poppy">0</span></div>
+                <div class="summary-item">⚪ <span id="sum-sesame">0</span></div>
+                <div class="summary-item">🌰 <span id="sum-almond">0</span></div>
+                <div class="summary-item">🥥 <span id="sum-coconut">0</span></div>
+            </div>
+        </header>
+
+        <main id="main-content">
+            <!-- TAB: SPIN -->
+            <section id="tab-spin" class="tab-content active">
+                <div style="text-align: center; margin-bottom: 10px;">
+                    <h2 style="color: var(--color-green);">Lucky Hamster</h2>
+                    <p style="font-size: 0.9rem;">Spin & Win Seeds!</p>
+                </div>
+
+                <div class="machine-container">
+                    <div class="hamster-area">
+                        <!-- Hamster Wheel SVG -->
+                        <svg class="wheel-svg" id="hamster-wheel" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#5d4037" stroke-width="2" />
+                            <circle cx="50" cy="50" r="5" fill="#5d4037" />
+                            <line x1="50" y1="5" x2="50" y2="95" stroke="#5d4037" stroke-width="1" />
+                            <line x1="5" y1="50" x2="95" y2="50" stroke="#5d4037" stroke-width="1" />
+                            <line x1="18" y1="18" x2="82" y2="82" stroke="#5d4037" stroke-width="1" />
+                            <line x1="18" y1="82" x2="82" y2="18" stroke="#5d4037" stroke-width="1" />
+                        </svg>
+                        <!-- Hamster SVG (Profile Facing Left) -->
+                        <svg class="hamster-svg" id="hamster-mascot" viewBox="0 0 100 100">
+                            <ellipse cx="55" cy="65" rx="32" ry="28" fill="#e0ac69" /> <!-- Body slightly shifted -->
+                            <circle cx="45" cy="40" r="12" fill="#e0ac69" /> <!-- Ear (Front) -->
+                            <circle cx="65" cy="38" r="10" fill="#c4955b" /> <!-- Ear (Back/Darker) -->
+                            <circle cx="32" cy="60" r="3.5" fill="black" /> <!-- Eye (Left Facing) -->
+                            <circle cx="22" cy="72" r="4" fill="#ff9999" /> <!-- Nose (Front) -->
+                            <path d="M25 78 Q30 82 38 78" fill="none" stroke="black" stroke-width="1" /> <!-- Smile -->
+                            <ellipse cx="55" cy="85" rx="8" ry="4" fill="#c4955b" /> <!-- Little Feet -->
+                            <ellipse cx="70" cy="85" rx="8" ry="4" fill="#c4955b" /> <!-- Little Feet -->
+                        </svg>
+                    </div>
+
+                    <div class="reels">
+                        <div class="reel" id="reel1">🌾</div>
+                        <div class="reel" id="reel2">🥐</div>
+                        <div class="reel" id="reel3">🍞</div>
+                    </div>
+
+                    <button class="spin-btn" id="spin-button" onclick="handleSpin()">SPIN!</button>
+                    <p style="text-align: center; margin-top: 10px; font-size: 0.8rem; color: #eee;">1 free spin today</p>
+                </div>
+
+                <div class="recent-wins">
+                    <p style="font-weight: bold; margin-bottom: 5px;">Live Feed</p>
+                    <div id="wins-feed">
+                        <div class="win-row">Aibek won 25 Poppy Seeds!</div>
+                        <div class="win-row">Nura won 3 Sesame Seeds!</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: MY SEEDS -->
+            <section id="tab-seeds" class="tab-content">
+                <h2 style="margin-bottom: 15px;">Your Seed Wallet</h2>
+                <div id="seed-cards-container"></div>
+                <div style="background: var(--color-green); color: white; padding: 20px; border-radius: var(--radius); text-align: center; margin-top: 20px;">
+                    <p style="font-size: 0.9rem; opacity: 0.8;">Total Wallet Value</p>
+                    <h1 id="total-som">0 Som</h1>
+                </div>
+            </section>
+
+            <!-- TAB: STORE -->
+            <section id="tab-store" class="tab-content">
+                <h2 style="margin-bottom: 15px;">Redeem Rewards</h2>
+                <div class="store-grid" id="store-container"></div>
+                <div class="qr-card">
+                    <p style="font-weight: bold;">Store QR Scanner</p>
+                    <p style="font-size: 0.8rem; margin: 10px 0;">Scan your receipt at Kyrgyz Organics to get 5 Bonus Spins!</p>
+                    <div style="width: 60px; height: 60px; background: #333; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white;">QR</div>
+                </div>
+            </section>
+
+            <!-- TAB: ACCOUNT -->
+            <section id="tab-account" class="tab-content">
+                <h2 style="margin-bottom: 15px;">Profile</h2>
+                <div id="auth-area">
+                    <div id="registration-form" style="background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow);">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display:block; font-size: 0.8rem; margin-bottom: 5px;">Name</label>
+                            <input type="text" id="reg-name" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display:block; font-size: 0.8rem; margin-bottom: 5px;">Phone</label>
+                            <input type="tel" id="reg-phone" placeholder="+996" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display:block; font-size: 0.8rem; margin-bottom: 5px;">Email</label>
+                            <input type="email" id="reg-email" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <button onclick="handleRegister()" style="width: 100%; background: var(--color-green); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold;">Register</button>
+                        <p style="font-size: 0.7rem; color: #888; text-align: center; margin-top: 10px;">Firebase login can be added later to save seeds permanently.</p>
+                    </div>
+                </div>
+                <div id="profile-area" style="display: none;">
+                    <div style="background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px;">
+                        <h3 id="prof-name">User Name</h3>
+                        <p id="prof-contact" style="font-size: 0.85rem; color: #666;"></p>
+                    </div>
+                    <div style="background: var(--color-brown); color: white; padding: 15px; border-radius: var(--radius);">
+                        <p>Total Spins: <span id="stat-spins">0</span></p>
+                        <p>Total Wins: <span id="stat-wins">0</span></p>
+                        <p>Biggest Win: <span id="stat-big">None</span></p>
+                    </div>
+                    <div id="my-coupons" style="margin-top: 20px;">
+                        <h4>My Rewards</h4>
+                        <div id="coupons-list" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <nav>
+            <div class="nav-item active" onclick="switchTab('spin', this)">
+                <span class="nav-icon">🎰</span>
+                <span>Spin</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('seeds', this)">
+                <span class="nav-icon">🌱</span>
+                <span>My Seeds</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('store', this)">
+                <span class="nav-icon">🛒</span>
+                <span>Store</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('account', this)">
+                <span class="nav-icon">👤</span>
+                <span>Account</span>
+            </div>
+        </nav>
+
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script>
+        // --- DATA & STATE ---
+        const SYMBOLS = ['🍞', '🥐', '🍪', '🌾', '🥛', '🧀', '⭐', '🥥'];
+        const REWARD_MAP = {
+            '🍞': { type: 'poppy', amount: 25 },
+            '🥐': { type: 'sesame', amount: 3 },
+            '🍪': { type: 'sesame', amount: 5 },
+            '🌾': { type: 'poppy', amount: 75 },
+            '🥛': { type: 'sesame', amount: 2 },
+            '🧀': { type: 'almond', amount: 1 },
+            '⭐': { type: 'almond', amount: 2 },
+            '🥥': { type: 'coconut', amount: 1 }
+        };
+
+        const SEED_TYPES = {
+            poppy: { name: 'Poppy Seeds', val: 1, icon: '🌑' },
+            sesame: { name: 'Sesame Seeds', val: 5, icon: '⚪' },
+            almond: { name: 'Almond Seeds', val: 50, icon: '🌰' },
+            coconut: { name: 'Coconut Jackpot', val: 1000, icon: '🥥' }
+        };
+
+        const STORE_ITEMS = [
+            { id: 1, name: 'Bread Coupon', cost: 50, type: 'poppy' },
+            { id: 2, name: 'Croissant Coupon', cost: 10, type: 'sesame' },
+            { id: 3, name: 'Organic Tea', cost: 20, type: 'poppy' },
+            { id: 4, name: '5% Off Coupon', cost: 100, type: 'poppy' },
+            { id: 5, name: '10% Off Coupon', cost: 1, type: 'sesame' },
+            { id: 6, name: 'Free Delivery', cost: 2, type: 'sesame' },
+            { id: 7, name: 'Pastry Box', cost: 1, type: 'almond' },
+            { id: 8, name: 'Full Order Reward', cost: 1, type: 'coconut' }
+        ];
+
+        let state = {
+            seeds: { poppy: 1250, sesame: 45, almond: 3, coconut: 0 },
+            profile: null,
+            stats: { spins: 0, wins: 0, biggest: null },
+            coupons: []
+        };
+
+        // --- CORE FUNCTIONS ---
+
+        function init() {
+            const savedState = localStorage.getItem('ko_game_state');
+            if (savedState) {
+                state = JSON.parse(savedState);
+            }
+            updateUI();
+            addRandomFeedWins();
+        }
+
+        function save() {
+            localStorage.setItem('ko_game_state', JSON.stringify(state));
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        function updateUI() {
+            // Update Summary
+            document.getElementById('sum-poppy').textContent = state.seeds.poppy;
+            document.getElementById('sum-sesame').textContent = state.seeds.sesame;
+            document.getElementById('sum-almond').textContent = state.seeds.almond;
+            document.getElementById('sum-coconut').textContent = state.seeds.coconut;
+
+            // Seed Tab
+            const container = document.getElementById('seed-cards-container');
+            container.innerHTML = '';
+            let totalSomValue = 0;
+
+            for (const [key, data] of Object.entries(SEED_TYPES)) {
+                const count = state.seeds[key];
+                const somVal = count * data.val;
+                totalSomValue += somVal;
+
+                const card = document.createElement('div');
+                card.className = 'seed-card';
+                card.innerHTML = `
+                    <div class="icon">${data.icon}</div>
+                    <div class="seed-details">
+                        <div class="seed-name">${data.name}</div>
+                        <div class="seed-value">1 = ${data.val} som</div>
+                    </div>
+                    <div class="seed-amount">
+                        ${count} <br>
+                        <span style="font-size: 0.8rem; color: #888;">${somVal} som</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+            document.getElementById('total-som').textContent = `${totalSomValue} Som`;
+
+            // Store Tab
+            const storeContainer = document.getElementById('store-container');
+            storeContainer.innerHTML = '';
+            STORE_ITEMS.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'store-item';
+                div.innerHTML = `
+                    <div style="font-size: 1.2rem; margin-bottom: 5px;">🎁</div>
+                    <div style="font-weight: bold; font-size: 0.9rem;">${item.name}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Cost: ${item.cost} ${SEED_TYPES[item.type].name}</div>
+                    <button onclick="handleRedeem(${item.id})">Redeem</button>
+                `;
+                storeContainer.appendChild(div);
+            });
+
+            // Account Tab
+            if (state.profile) {
+                document.getElementById('auth-area').style.display = 'none';
+                document.getElementById('profile-area').style.display = 'block';
+                document.getElementById('prof-name').textContent = state.profile.name;
+                document.getElementById('prof-contact').textContent = `${state.profile.phone} | ${state.profile.email}`;
+                document.getElementById('stat-spins').textContent = state.stats.spins;
+                document.getElementById('stat-wins').textContent = state.stats.wins;
+                document.getElementById('stat-big').textContent = state.stats.biggest || 'None';
+                
+                const couponList = document.getElementById('coupons-list');
+                couponList.innerHTML = '';
+                if(state.coupons.length === 0) couponList.innerHTML = '<p style="font-size: 0.8rem; color: #888;">No rewards yet.</p>';
+                state.coupons.forEach(c => {
+                    const cd = document.createElement('div');
+                    cd.style.background = '#eee';
+                    cd.style.padding = '8px';
+                    cd.style.borderRadius = '5px';
+                    cd.style.marginBottom = '5px';
+                    cd.style.fontSize = '0.85rem';
+                    cd.textContent = `✅ ${c}`;
+                    couponList.appendChild(cd);
+                });
+            }
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- SPIN LOGIC ---
+        function handleSpin() {
+            const btn = document.getElementById('spin-button');
+            const wheel = document.getElementById('hamster-wheel');
+            const mascot = document.getElementById('hamster-mascot');
+            const r1 = document.getElementById('reel1');
+            const r2 = document.getElementById('reel2');
+            const r3 = document.getElementById('reel3');
+
+            btn.disabled = true;
+            wheel.classList.add('wheel-spin');
+            mascot.classList.add('hamster-bounce');
+            r1.classList.add('reel-blur');
+            r2.classList.add('reel-blur');
+            r3.classList.add('reel-blur');
+
+            setTimeout(() => {
+                // Determine results
+                const res1 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+                const res2 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+                const res3 = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+
+                // Update UI
+                r1.classList.remove('reel-blur');
+                r2.classList.remove('reel-blur');
+                r3.classList.remove('reel-blur');
+                r1.textContent = res1;
+                r2.textContent = res2;
+                r3.textContent = res3;
+
+                wheel.classList.remove('wheel-spin');
+                mascot.classList.remove('hamster-bounce');
+                btn.disabled = false;
+
+                processResult(res1, res2, res3);
+            }, 1500);
+        }
+
+        function processResult(s1, s2, s3) {
+            state.stats.spins++;
+            let winMsg = "";
+            
+            if (s1 === s2 && s2 === s3) {
+                const reward = REWARD_MAP[s1];
+                state.seeds[reward.type] += reward.amount;
+                state.stats.wins++;
+                const seedName = SEED_TYPES[reward.type].name;
+                winMsg = `JACKPOT! You won ${reward.amount} ${seedName}!`;
+                
+                if (s1 === '🥥') {
+                    triggerCelebration(true);
+                } else {
+                    triggerCelebration(false);
+                }
+
+                // Update biggest win record
+                if (!state.stats.biggest || reward.amount * SEED_TYPES[reward.type].val > 50) {
+                    state.stats.biggest = `${reward.amount} ${seedName}`;
+                }
+            } else {
+                state.seeds.poppy += 5;
+                winMsg = "No match, but the hamster gave you 5 Poppy Seeds!";
+            }
+
+            showToast(winMsg);
+            updateUI();
+            save();
+        }
+
+        function triggerCelebration(isJackpot) {
+            const container = document.getElementById('app-container');
+            const colors = isJackpot ? ['gold', 'yellow', 'white'] : ['#4caf50', '#8bc34a', '#ffffff'];
+            
+            for(let i = 0; i < 30; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + '%';
+                c.style.top = '0px';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                container.appendChild(c);
+
+                const anim = c.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(400px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'ease-out'
+                });
+
+                anim.onfinish = () => c.remove();
+            }
+        }
+
+        // --- STORE LOGIC ---
+        function handleRedeem(itemId) {
+            const item = STORE_ITEMS.find(i => i.id === itemId);
+            if (state.seeds[item.type] >= item.cost) {
+                state.seeds[item.type] -= item.cost;
+                state.coupons.push(item.name);
+                showToast(`Success! Redeemed ${item.name}`);
+                updateUI();
+                save();
+            } else {
+                showToast(`Not enough ${SEED_TYPES[item.type].name}!`);
+            }
+        }
+
+        // --- ACCOUNT LOGIC ---
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const email = document.getElementById('reg-email').value;
+
+            if (!name || !phone || !email) {
+                showToast("Please fill all fields");
+                return;
+            }
+
+            state.profile = { name, phone, email };
+            updateUI();
+            save();
+            showToast("Welcome to Kyrgyz Organics!");
+        }
+
+        function addRandomFeedWins() {
+            const names = ['Timur', 'Aizada', 'Daniyar', 'Meerim', 'Ruslan', 'Saltanat'];
+            const feed = document.getElementById('wins-feed');
+            setInterval(() => {
+                const name = names[Math.floor(Math.random() * names.length)];
+                const rewards = ['3 Sesame Seeds', '25 Poppy Seeds', '1 Almond Seed', '5 Poppy Seeds'];
+                const reward = rewards[Math.floor(Math.random() * rewards.length)];
+                const div = document.createElement('div');
+                div.className = 'win-row';
+                div.style.opacity = '0';
+                div.textContent = `${name} won ${reward}!`;
+                feed.prepend(div);
+                div.animate([{opacity: 0}, {opacity: 1}], {duration: 500, fill: 'forwards'});
+                if(feed.children.length > 5) feed.removeChild(feed.lastChild);
+            }, 8000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
+
+```
